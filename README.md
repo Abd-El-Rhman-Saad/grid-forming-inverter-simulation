@@ -1,60 +1,77 @@
 # ⚡ Grid-Forming Inverter: Droop Control and Power Management
 
-![MATLAB/Simulink](https://img.shields.io/badge/MATLAB-Simulink_R2024b-0076A8?logo=mathworks&logoColor=white)
-![Simscape Electrical](https://img.shields.io/badge/Simscape-Specialized_Power_Systems-blue)
-![Control Systems](https://img.shields.io/badge/Control-Droop_%26_dq0_Multi--Loop-success)
-![Power Electronics](https://img.shields.io/badge/Domain-Grid--Forming_Inverters_%26_Microgrids-critical)
-![Institution](https://img.shields.io/badge/Alexandria_University-Faculty_of_Engineering-003366)
+<p align="left">
+  <img src="https://img.shields.io/badge/MATLAB-Simulink_R2024b-0076A8?style=for-the-badge&logo=mathworks&logoColor=white" alt="MATLAB/Simulink" />
+  <img src="https://img.shields.io/badge/Simscape-Specialized_Power_Systems-blue?style=for-the-badge" alt="Simscape Electrical" />
+  <img src="https://img.shields.io/badge/Control-Droop_%26_dq0_Multi--Loop-success?style=for-the-badge" alt="Control Systems" />
+  <img src="https://img.shields.io/badge/Domain-Grid--Forming_Inverters-critical?style=for-the-badge" alt="Power Electronics" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Alexandria_University-Faculty_of_Engineering-003366?style=for-the-badge" alt="Institution" />
+</p>
+
+**Evidence level:** Simulation Results (grid-connected). Islanded grid-forming operation: Design Intent, not simulated.
 
 > **Project Engineer:** Abd El-Rhman Muhammad Saad  
-> **Academic Institution:** Faculty of Engineering, Alexandria University (Class of 2026)  
-> **Department:** Electrical Engineering Department  
-> **Course / Specialization:** Microgrid Control Systems  
-> **Core Focus:** Grid-Forming VSI, P-ω / Q-V Droop Control, dq0 Cascaded Multi-Loop & LCL Harmonic Filtering
+> **Academic Institution:** Faculty of Engineering, Alexandria University — Department of Electrical Engineering  
+> **Attribution:** Course Project — Electrical Engineering Department, Alexandria University  
+> **Course:** Microgrid Control Systems  
+> **Core Focus:** Grid-Forming VSI · P-ω / Q-V Droop Control · dq0 Cascaded Multi-Loop · LCL Harmonic Filtering  
+> **Documentation & Model:** [Technical Report (PDF)](Docs/grid-forming-inverter-control.pdf) | [Simulink Model](Simulation/Grid_Forming.slx)
 
 ---
 
-## 📌 Executive Summary & Architecture Overview
+## Key Simulation Results
 
-This repository contains the analytical design, mathematical modeling, control synthesis, and high-fidelity MATLAB/Simulink simulation for a **Three-Phase Grid-Forming Voltage Source Inverter (GFM-VSI)** operating in an islanded microgrid.
+| Metric (`Simulation Results`) | Value | Scope / Basis |
+| :--- | :---: | :--- |
+| **Active Power Setpoint ($P^*$)** | **20.0 kW** | `Constant = 20000` in `.slx` XML; settles at `~20 kW` in `Scope 1` |
+| **Transient Peak / Overshoot** | **~21.5 kW (~7.5%)** | Supplied `Scope 1` (`t ≈ 0.5 s`), settling around `t ≈ 1 s` |
+| **Nominal Grid Voltage / Freq.** | **400 V (LL RMS) / 50 Hz** | Stiff three-phase source with `0.8929 Ω + 16.58 mH` impedance |
+| **DC-Link Voltage ($V_{\text{DC}}$)** | **800 V** | Ideal DC source (`V* = 326.7 V` peak phase reference) |
+| **Waveform Quality (LCL)** | **Qualitative sinusoidal** | Visual scope observation (`Scope 4`); no numeric THD reported |
 
-Unlike conventional **Grid-Following (GFL)** inverters that function as current sources synchronized to an existing grid voltage via a Phase-Locked Loop (PLL), a **Grid-Forming (GFM)** inverter operates as an autonomous **AC voltage source**. It establishes and regulates the local grid voltage magnitude ($V$) and angular frequency ($\omega$) directly at its Point of Common Coupling (PCC), mimicking the rotational inertia and governor dynamics of a conventional synchronous generator.
+---
+
+## 📌 Executive Summary
+
+This repository contains the analytical design, mathematical modeling, control synthesis, and MATLAB/Simulink discrete-network model ($T_s = 5\,\mu\text{s}$) of a **Single-Unit Three-Phase Grid-Forming Voltage Source Inverter (GFM-VSI)** interfaced with a stiff **400 V / 50 Hz** three-phase source through an **LCL** filter and series line impedance.
+
+Unlike conventional **Grid-Following (GFL)** inverters that inject current synchronized to an existing grid voltage via a Phase-Locked Loop (PLL), a **Grid-Forming (GFM)** inverter regulates its internal voltage magnitude ($V$) and angular frequency ($\omega$) via $P\text{-}\omega$ and $Q\text{-}V$ droop loops followed by cascaded $dq0$ voltage and current controllers. In the supplied simulation scopes, active power tracks the **20 kW** setpoint in steady state (`t ≈ 1 s`) with a transient peak of approximately **21.5 kW** (~7.5% overshoot at `t ≈ 0.5 s`).
+
+*(Sources: `Docs/grid-forming-inverter-control.pdf` and static XML inspection of `Simulation/Grid_Forming.slx`)*
 
 <p align="center">
   <img src="images/System_00_Root_Grid_Forming_Full_Overview.png" width="95%" alt="Overall Architecture of the Grid-Forming Inverter System" />
 </p>
 
-### Key Architectural Layers
-
-1. **Power Calculation & Droop Control:** Employs decentralized $P-\omega$ frequency droop and $Q-V$ voltage droop laws to coordinate active and reactive power sharing across parallel units without physical communication links.
-2. **Cascaded Multi-Loop dq0 Controller:** Fast inner current loop with cross-coupling decoupling feedforward terms enclosed by an outer voltage regulation loop, ensuring zero steady-state tracking error in the synchronous rotating frame.
-3. **Harmonic Attenuation Stage:** Third-order $LCL$ passive output filter designed to suppress high-frequency carrier harmonics generated by $5\text{ kHz}$ Sinusoidal Pulse-Width Modulation (SPWM).
-
 ---
 
-## ⚙️ System Specifications & Electrical Parameters
+## ⚙️ Key Specifications & Parameters
 
-The system models a two-level inverter energized by a stiff $800.0\text{ V}$ DC source, interfacing with a $400.0\text{ V}$ (line-to-line RMS), $50.0\text{ Hz}$ three-phase AC network through an $LCL$ filter and series line impedance ($0.893\ \Omega + 16.58\text{ mH}$):
-
-| Parameter Description | Symbol | Design Value | Engineering Context |
+| Parameter | Symbol | Value | Source |
 | :--- | :---: | :---: | :--- |
-| **Nominal AC Grid Voltage** | $V_{\text{LL}}$ | **$400.0\text{ V}$ (RMS)** | Standard low-voltage distribution level |
-| **Peak Phase Voltage Reference** | $V^*$ | **$326.7\text{ V}$** | Peak nominal potential ($400\sqrt{2}/\sqrt{3}$) |
-| **Nominal System Frequency** | $f^*$ | **$50.0\text{ Hz}$** | Utility nominal frequency |
-| **Nominal Angular Velocity** | $\omega^*$ | **$100\pi\text{ rad/s}$** | Angular frequency baseline ($\approx 314.159\text{ rad/s}$) |
-| **DC-Link Bus Voltage** | $V_{\text{DC}}$ | **$800.0\text{ V}$** | Stiff DC supply potential |
-| **Rated Active Power Reference** | $P^*$ | **$20.0\text{ kW}$** | Baseline dispatch setpoint |
-| **Frequency Droop Gain** | $m_p$ | **$5 \times 10^{-5}\text{ rad/(s}\cdot\text{W)}$** | Active power governor droop slope |
-| **Voltage Droop Gain** | $n_q$ | **$5 \times 10^{-6}\text{ V/VAR}$** | Reactive power voltage droop slope |
-| **Inverter-Side Filter Inductance** | $L_{\text{inv}}$ | **$3.0\text{ mH}$** | Limits high-frequency bridge ripple |
-| **Filter Shunt Capacitance** | $C_f$ | **$220.0\ \mu\text{F}$** | Traps switching harmonic currents |
-| **Grid-Side Filter Branch** | $R_g + L_g$ | **$0.2\ \Omega + 1.0\text{ mH}$** | Interfacing inductance and damping |
-| **Switching Carrier Frequency** | $f_{\text{sw}}$ | **$5.0\text{ kHz}$** | Carrier frequency for 2-level SPWM |
-| **Simulation Discrete Time-Step** | $T_s$ | **$5.0\ \mu\text{s}$** | Solver execution sample period |
+| Nominal AC Source Voltage | $V_{\text{LL}}$ | **400 V (RMS)** | Report Table 1; `.slx` XML |
+| Peak Phase Voltage Reference | $V^*$ | **326.7 V** | Report Table 1; `.slx` XML (`Constant5`) |
+| Nominal Frequency | $f^*$ | **50 Hz** | Report Table 1; `Three-Phase Source` |
+| Nominal Angular Frequency | $\omega^*$ | **100π rad/s** | Report Table 1; `.slx` XML (`Constant1`) |
+| DC-Link Voltage | $V_{\text{DC}}$ | **800 V** | Report Table 1; `DC Voltage Source` |
+| Active Power Setpoint | $P^*$ | **20 kW** | Report Table 1; `.slx` XML (`Constant = 20000`) |
+| Frequency Droop Coefficient | $m_p$ | **5 × 10⁻⁵ rad/(s·W)** | Report Table 1; `.slx` XML (`Gain2`) |
+| Voltage Droop Coefficient | $n_q$ | **5 × 10⁻⁶ V/VAR** | Report Table 1; `.slx` XML (`Gain3`) |
+| LPF Cutoff Transfer Function | $G_{\text{LPF}}(s)$ | **30 / (s + 30)** | Report §2.1; `.slx` XML |
+| Outer Voltage PI Gains | $K_{p,v},\ K_{i,v}$ | **0.5, 50** | `.slx` XML (`PID Controller`) |
+| Inner Current PI Gains | $K_{p,i},\ K_{i,i}$ | **100, 20,000** | Report §2.2.1; `.slx` XML (`PID1` limit ±326, `PID2` unlimited) |
+| Decoupling / Feedforward Gains | $\omega L_{\text{dec}}$ | **2π·50·10⁻³** (`1 mH`), cap. `220 µF`, gain `0.6` | `.slx` XML (`Gain4`–`Gain9`) |
+| LCL Inverter-Side Inductance | $L_1$ | **3 mH** | Report Table 1; `.slx` XML (`3000e-6`) |
+| LCL Filter Capacitance | $C_f$ | **220 µF** | Report Table 1; `.slx` XML (`220e-6`) |
+| LCL Grid-Side Branch | $R_g + L_g$ | **0.2 Ω + 1 mH** | Report Table 1; `.slx` XML (`0.2`, `1000e-6`) |
+| Switching (Carrier) Frequency | $f_{\text{sw}}$ | **~5 kHz** (`Fc = 5005 Hz` in `.slx`) | Report Table 1; `PWM Generator` |
+| Solver & Sample Time | $T_s$ | **powergui Discrete `Ts = 5 µs`; Simulink `ode23s`** | `.slx` XML (`configSet0.xml`, `powergui`) |
+| Source Impedance | $R_s + j\omega L_s$ | **0.8929 Ω + 16.58 mH** | Report §1; `Three-Phase Source` |
 
 ---
 
-## 🧠 Advanced Control Strategy & Mathematical Derivations
+## 🧠 Control Strategy & Mathematical Derivations
 
 ```text
   Measured (v_abc, i_abc)
@@ -65,156 +82,123 @@ The system models a two-level inverter energized by a stiff $800.0\text{ V}$ DC 
   └─────────────────┘       │ Instantaneous P & Q  │           │   P-ω and Q-V Laws      │        │
                             └──────────────────────┘           └─────────────────────────┘        │
                                                                                                   ▼
-  Final SPWM Pulses         ┌──────────────────────┐   u_dq*   ┌─────────────────────────┐  i_dq* ┌───────────────┐
-  ◄─────────────────────────│ dq0 → abc & Carrier  │◄──────────│   Inner Current Loop    │◄───────│ Outer Voltage │
-                            │   5 kHz Modulation   │           │ Decoupled PI (Kp=100)   │        │ Loop (PI)     │
-                            └──────────────────────┘           └─────────────────────────┘        └───────────────┘
+  Final SPWM Pulses         ┌──────────────────────┐   u_dq*   ┌─────────────────────────┐  i_dq* ┌────────────────┐
+  ◄─────────────────────────│ dq0 → abc & Carrier  │◄──────────│   Inner Current Loop    │◄───────│  Outer Voltage │
+                            │  ~5 kHz (Fc=5005 Hz) │           │  Decoupled PI (Kp=100)  │        │  Loop (Kp=0.5) │
+                            └──────────────────────┘           └─────────────────────────┘        └────────────────┘
 ```
 
 ### 1. Instantaneous Power Calculation & Low-Pass Filtering
 
-Instantaneous active power ($P$) and reactive power ($Q$) are calculated in the synchronous $dq0$ frame using measured line voltages and currents:
-
-$$P = \frac{3}{2} (v_d i_d + v_q i_q), \quad Q = \frac{3}{2} (v_q i_d - v_d i_q)$$
-
-To prevent high-frequency switching ripple and transient harmonics from propagating into the droop governors, both quantities pass through first-order low-pass filters with a cutoff frequency of $\omega_c = 30.0\text{ rad/s}$ ($f_c \approx 4.77\text{ Hz}$):
-
-$$G_{\text{LPF}}(s) = \frac{30}{s + 30}$$
+$$P = \frac{3}{2}(v_d i_d + v_q i_q), \quad Q = \frac{3}{2}(v_q i_d - v_d i_q), \qquad G_{\text{LPF}}(s) = \frac{30}{s + 30}$$
 
 <p align="center">
   <img src="images/System_02_L1_Power_Droop_Control.png" width="90%" alt="Power Calculation and Droop Control Subsystem" />
 </p>
 
-### 2. Autonomous Droop Control Laws ($P-\omega$ and $Q-V$)
+### 2. Droop Control Laws ($P\text{-}\omega$ and $Q\text{-}V$) & Cascaded $dq0$ Loops
 
-The outer droop governors imitate the mechanical inertia and automatic voltage regulator (AVR) of a synchronous generator:
-
-#### Active Power–Frequency Droop ($P-\omega$):
-$$\omega = \omega^* - m_p (P - P^*)$$
-
-Integrating the synthesized angular frequency yields the internal transformation phase angle:
-
-$$\theta = \int \omega \, dt$$
-
-> **Elimination of Phase-Locked Loop (PLL):** Because the inverter establishes its own reference angle $\theta$ through integration of the droop-governed frequency $\omega$, it operates without a PLL in steady-state grid-forming mode, avoiding the synchronization instabilities that afflict grid-following inverters in weak grids.
-
-#### Reactive Power–Voltage Droop ($Q-V$):
-$$V_{\text{ref}} = V^* - n_q (Q)$$
-
-Where $V^* = 326.7\text{ V}$ is the nominal peak phase voltage reference.
-
----
-
-### 3. Cascaded Multi-Loop Control in Synchronous Frame ($dq0$)
-
-To ensure high-bandwidth tracking of the voltage reference synthesized by the droop layer, a two-stage cascaded control structure is implemented:
+$$\omega = \omega^* - m_p\,(P - P^*), \qquad \theta = \int \omega\, dt, \qquad V_{\text{ref}} = V^* - n_q\,Q \quad (V^* = 326.7\ \text{V})$$
 
 <p align="center">
   <img src="images/System_01_L1_Inner_Control_Loops.png" width="90%" alt="Cascaded dq0 Inner Control Loops with Decoupling" />
 </p>
 
-#### Outer Voltage Regulation Loop:
-* Tracks the error between the droop voltage reference $V_{\text{ref}}$ and the measured capacitor voltage $v_d$:
-  $$e_v = V_{\text{ref}} - v_d$$
-* To align the voltage vector entirely along the $d$-axis, the $q$-axis voltage reference is set to zero ($V_q^* = 0$).
-* The PI voltage controllers synthesize the reference currents ($i_d^*, i_q^*$) for the inner loop.
-
-#### Inner Current Regulation Loop with Decoupling:
-In the rotating $dq0$ reference frame, magnetic cross-coupling appears between the $d$ and $q$ axes. To eliminate cross-axis disturbance and guarantee decoupled first-order tracking dynamics, feedforward decoupling terms ($\pm \omega L_{\text{inv}} i$) are injected into the PI outputs:
-
-$$u_d^* = \text{PI}_i (i_d^* - i_d) - \omega L_{\text{inv}} i_q + v_d$$
-
-$$u_q^* = \text{PI}_i (i_q^* - i_q) + \omega L_{\text{inv}} i_d + v_q$$
-
-The inner current PI regulator gains are tuned to:
-$$K_{p,i} = 100.0, \quad K_{i,i} = 20000.0$$
-
-#### Coordinate Transformations:
-The decoupled voltage commands ($u_d^*, u_q^*$) are converted back to three-phase stationary coordinates ($abc$) via the inverse Park transformation ($dq0 \to abc$) using the internal angle $\theta$:
+The outer voltage PI (`Kp,v = 0.5, Ki,v = 50`) tracks $V_{\text{ref}}$ on the $d$-axis ($v_q^* = 0$) and generates $i_d^*, i_q^*$. The inner current PI controllers (`Kp,i = 100, Ki,i = 20,000`) incorporate feedforward decoupling terms (`2π·50·1000e-6` in `Gain8/9`, corresponding to `1 mH` in the model) and capacitor-current compensation (`220 µF` in `Gain5/6`). Decoupled commands are transformed back to $abc$ via $\theta$ and compared against a **5005 Hz** (~5 kHz) triangular carrier.
 
 <p align="center">
   <img src="images/System_03_L1_Signal_Transformation.png" width="85%" alt="Signal Coordinate Transformation Subsystem" />
 </p>
 
-The resulting modulating signals are compared with a $5\text{ kHz}$ symmetrical triangular carrier to synthesize PWM gate pulses for the six inverter IGBTs.
-
 ---
 
-## 📊 Simulation Results & Quantitative Verification
+## 📊 Simulation Results
 
-The closed-loop system was evaluated in MATLAB/Simulink R2024b under full nominal loading conditions ($P^* = 20\text{ kW}$).
+> [!IMPORTANT]
+> All values are Simulation Results from Simulink R2024b; no hardware measurements.
 
-### 1. Active Power Tracking & Droop Dynamic Response
-Mean active power settles at exactly **$20.0\text{ kW}$** within approximately $1.0\text{ s}$. The initial transient exhibits a well-damped peak of $21.5\text{ kW}$ (overshoot bounded below $7.5\%$) with zero steady-state error:
+### 1. Active Power Tracking — Mean & Instantaneous Response
+
+In the supplied `Scope 1` (`images/Scope_1_Mean.png`), mean active power rises to a transient peak of **~21.5 kW** (~7.5% overshoot) near `t ≈ 0.5 s` and tracks the **20.0 kW** setpoint closely in steady state (`t ≈ 1 s`), with no steady-state offset visible in the supplied scope.
 
 <p align="center">
-  <img src="images/Scope_1_Mean.png" width="85%" alt="Mean Active Power Tracking Scope" />
+  <img src="images/Scope_1_Mean.png" width="48%" alt="Mean Active Power Tracking — Scope 1" />
+  &nbsp;&nbsp;
+  <img src="images/Scope_2_Power_3ph_Instantaneous.png" width="48%" alt="Instantaneous Three-Phase Power Response — Scope 2" />
 </p>
 
-### 2. Three-Phase Instantaneous Power Dynamics
-The instantaneous three-phase active power profile demonstrates rapid disturbance rejection and minimal low-frequency oscillation:
+### 2. Output Voltage, Current & SPWM Waveforms
+
+Under the third-order LCL filter ($L_1 = 3\ \text{mH}$, $C_f = 220\ \mu\text{F}$, $L_g = 1\ \text{mH}$), switching harmonics around `~5 kHz` are attenuated in the supplied scope waveforms (`Scope 4`), and `Scope 3` illustrates linear PWM modulation without overmodulation saturation. **No numeric THD figure was reported in the simulation.**
 
 <p align="center">
-  <img src="images/Scope_2_Power_3ph_Instantaneous.png" width="85%" alt="Instantaneous Three-Phase Power Response" />
-</p>
-
-### 3. Voltage Quality & Sinusoidal AC Interface Waveforms
-Under the third-order $LCL$ filter ($L_1 = 3\text{ mH}, C = 220\ \mu\text{F}, L_2 = 1\text{ mH}$), switching ripples at $5\text{ kHz}$ are effectively attenuated, delivering pure sinusoidal three-phase voltage and current waveforms at the grid interface:
-
-<p align="center">
-  <img src="images/Scope_4_Three_Phase_V_I_Measurement1_Zoomed.png" width="90%" alt="Zoomed Three-Phase Sinusoidal Voltage and Current Waveforms" />
-</p>
-
-### 4. High-Frequency SPWM Modulation Waveforms
-Zoomed view of the $5\text{ kHz}$ modulating signals and synthesized switching waveforms confirming linear modulation without overmodulation saturation:
-
-<p align="center">
-  <img src="images/Scope_3_Rref_Duty_Ratio_Zoomed.png" width="85%" alt="Zoomed 5 kHz SPWM Duty Ratio Modulation" />
+  <img src="images/Scope_4_Three_Phase_V_I_Measurement1_Zoomed.png" width="48%" alt="Three-Phase V & I Zoomed — Scope 4" />
+  &nbsp;&nbsp;
+  <img src="images/Scope_3_Rref_Duty_Ratio_Zoomed.png" width="48%" alt="SPWM Duty-Ratio — Scope 3" />
 </p>
 
 ---
 
-## 📂 Repository Structure & Simulation Guide
+## ⚠️ Scope & Limitations
+
+- **Single-unit grid-connected scenario only:** The simulation connects one inverter to a stiff **400 V / 50 Hz** three-phase source (`BusType = swing`) through a fixed series impedance (`0.8929 Ω + 16.58 mH`). **No islanded operation, multi-inverter parallel power sharing, or load-step response was simulated.**
+- **Power setpoint vs. swing-source load flow:** The inverter active-power setpoint is **$P^* = 20\ \text{kW}$**. The model also contains `Pref = 10e3` in the `Three-Phase Source` load-flow configuration (`BusType = swing`), likely a load-flow initial guess that should be confirmed in a future MATLAB run.
+- **Model configuration notes (`powergui` / `PWM`):** While the AC source and `Mean` block operate at `50 Hz`, `powergui` (`frequency = 60`, `fundamental = 60`, `Frange = [0:2:500]`) and the `PWM Generator` block (`Freq = 60`, `Fc = 5005 Hz`) retain `60 Hz` / `5005 Hz` settings. Leftover 60 Hz block settings; their effect on the results has not been checked by a rerun. `powergui` discretizes the electrical network at `Ts = 5 µs` while the Simulink solver is `ode23s`.
+- **LCL filter capacitance sizing note (`220 µF`):** If connected in wye at `50 Hz` (`400 V LL RMS`), $C_f = 220\ \mu\text{F}$ draws approximately **11 kvar** (`Calculated`, ~55% of the `20 kW` setpoint vs. the typical ~5% guideline) — flagged for review/justification in a future revision.
+- **No harmonic spectrum / THD measurement:** No FFT or THD metric appears in the report; LCL filtering is shown qualitatively via scope waveforms only.
+- **Simulation-only — no hardware prototype:** Idealized switches (`Ron = 1e-3`, zero forward voltage drops) are used, and no physical hardware or oscilloscope measurements exist.
+
+---
+
+## 📂 Repository Structure & How to Run
 
 ```text
 grid-forming-inverter-simulation/
-├── README.md                                          # Master engineering documentation & mathematical report
-├── Simulation/
-│   └── Grid_Forming.slx                              # Complete Simulink model with droop & dq0 inner loops
 ├── Docs/
-│   ├── grid-forming-inverter-control.pdf              # Full academic engineering report (May 2026)
-│   └── LaTeX_Source/                                 # LaTeX source files, vector figures, and report assets
-├── images/               # 300 DPI high-resolution architecture schematics
-│   ├── System_00_Root_Grid_Forming_Full_Overview.png
-│   ├── System_01_L1_Inner_Control_Loops.png
-│   ├── System_02_L1_Power_Droop_Control.png
-│   └── System_03_L1_Signal_Transformation.png
-└── images/               # 300 DPI exported scope telemetry captures
-    ├── Scope_1_Mean.png
-    ├── Scope_2_Power_3ph_Instantaneous.png
-    ├── Scope_3_Rref_Duty_Ratio_Zoomed.png
-    └── Scope_4_Three_Phase_V_I_Measurement1_Zoomed.png
+│   ├── grid-forming-inverter-control.pdf       # 9-page technical report
+│   └── LaTeX_Source/
+│       ├── grid-forming-inverter-control.tex
+│       └── Images/                             # Vector & scope assets for report
+├── Simulation/
+│   └── Grid_Forming.slx                        # Simulink model (R2024b)
+├── images/                                     # 8 PNG exports used in README
+├── LICENSE                                     # MIT License
+├── .gitignore                                  # MATLAB, Simulink & LaTeX ignore rules
+└── README.md
 ```
 
-### Steps to Run the Model in MATLAB/Simulink
+### How to Run
 
-1. **Toolchain Prerequisites:**
-   * MATLAB / Simulink **R2024b** (or R2022b+ compatible).
-   * **Simscape Electrical** (Specialized Power Systems toolbox).
-2. **Execution Steps:**
-   * Open `Simulation/Grid_Forming.slx`.
-   * Verify solver settings in `powergui`: **Discrete**, Sample Time $T_s = 5.0\ \mu\text{s}$.
-   * Click **Run** (`Ctrl+T`) for a $5.0\text{ s}$ simulation run.
-   * Open `Mean` display block and scopes to verify active power settling at $20\text{ kW}$ and sinusoidal AC voltage synthesis.
+1. **MATLAB / Simulink (R2024b, Simscape Electrical — Specialized Power Systems):**
+```matlab
+open('Simulation/Grid_Forming.slx')
+sim('Grid_Forming')
+```
+
+2. **Rebuild Technical Report PDF** (3 passes from `Docs/LaTeX_Source/`):
+```bash
+cd Docs/LaTeX_Source
+pdflatex -interaction=nonstopmode -output-directory=.. grid-forming-inverter-control.tex
+pdflatex -interaction=nonstopmode -output-directory=.. grid-forming-inverter-control.tex
+pdflatex -interaction=nonstopmode -output-directory=.. grid-forming-inverter-control.tex
+```
 
 ---
 
-## 👤 Author & Academic Metadata
+## 👤 Author & Contact
 
 **Abd El-Rhman Muhammad Saad**  
-*Electrical Engineering Department, Faculty of Engineering, Alexandria University*  
-*Specialization: Power Electronics, Microgrids & Autonomous Inverter Control*  
+*Faculty of Engineering, Alexandria University — Department of Electrical Engineering*  
+*Specialization: Power Electronics, Microgrids & Autonomous Inverter Control*
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Abd_El--Rhman_Saad-0A66C2?logo=linkedin&logoColor=white)](https://linkedin.com/in/Abd-El-Rhman-Saad)
-[![GitHub](https://img.shields.io/badge/GitHub-Abd--El--Rhman--Saad-181717?logo=github&logoColor=white)](https://github.com/Abd-El-Rhman-Saad)
-[![Email](https://img.shields.io/badge/Email-abdelrhmanmsaad22@gmail.com-D14836?logo=gmail&logoColor=white)](mailto:abdelrhmanmsaad22@gmail.com)
+<p align="left">
+  <a href="https://linkedin.com/in/Abd-El-Rhman-Saad">
+    <img src="https://img.shields.io/badge/LinkedIn-Abd_El--Rhman_Saad-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
+  </a>
+  <a href="https://github.com/Abd-El-Rhman-Saad">
+    <img src="https://img.shields.io/badge/GitHub-Abd--El--Rhman--Saad-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
+  </a>
+  <a href="mailto:abdelrhmanmsaad22@gmail.com">
+    <img src="https://img.shields.io/badge/Email-abdelrhmanmsaad22%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
+  </a>
+</p>

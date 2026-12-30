@@ -20,7 +20,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \rhead{Grid-Forming Inverter: Droop Control}
-\lhead{Abd El-Rhman Muhammad Saad 19017058}
+\lhead{Abd El-Rhman Muhammad Saad}
 \cfoot{\thepage}
 
 % Hyperlink Setup
@@ -51,13 +51,12 @@
 		\centering
 		{\Huge\bfseries Microgrid Control Systems \par}
 		\vspace{0.4cm}
-		{\Large\bfseries Grid-Forming Inverter System: Droop Control and Power Management \par}
+		{\Large\bfseries Grid-Forming Inverter: Droop Control and Power Management \par}
 		
 		\vspace{1.0cm}
 		{\Large\itshape Prepared by:\par}
 		\vspace{0.2cm}
-		{\Large \textbf{Abd El-Rhman Muhammad Saad Muhammad}\par}
-		{\large \textbf{ID:} 19017058\par}
+		{\Large \textbf{Abd El-Rhman Muhammad Saad}\par}
 		
 		\vfill
 		{\large \textbf{Simulink Model Link:}\par}
@@ -175,7 +174,7 @@
 	The performance of the Grid-Forming Inverter was evaluated under steady-state and dynamic load sharing conditions.
 	
 	\subsection{Power Tracking and Droop Response}
-	Figure 5 shows the response of the mean active power output. After initialization the power rises to a peak of about 21.5 kW (an overshoot of about 7.5\%) at $t \approx 0.5$ s, then settles at 20 kW, equal to the reference $P^*$, by about $t \approx 1$ s with no visible steady-state error. In steady state the inverter frequency equals the grid frequency, so the droop law of Eq. (2) returns $P = P^*$; during the transient the droop adjusts the internal frequency. 
+	Figure 5 shows the response of the mean active power output. After initialization the power rises to a peak of about 21.5 kW (an overshoot of about 7.5\%) at $t \approx 0.5$ s, then tracks approximately 20 kW, equal to the reference $P^*$, by about $t \approx 1$ s; the supplied scope shows no visible steady-state offset. In steady state the inverter frequency equals the grid frequency, so the droop law of Eq. (2) returns $P = P^*$; during the transient the droop adjusts the internal frequency. 
 	
 	\begin{figure}[H]
 		\centering

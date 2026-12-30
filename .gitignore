@@ -1,0 +1,55 @@
+# MATLAB / Simulink autosave and temporary files
+*.asv
+*.autosave
+*.m~
+
+# Simulink code-generation and build artifacts
+slprj/
+codegen/
+*.slxc
+
+# MATLAB compiled artifacts
+*.mex*
+*.mexw32
+*.mexw64
+*.mexmaci64
+*.mexmaca64
+
+# MATLAB App Designer / GUI packaging
+*.mlapp
+*.mlappinstall
+
+# Simulink test harness caches
+*.slxc
+
+# MATLAB preferences / session data
+*.mat.bak
+
+# Simulink Report Generator temp output
+*.html.bak
+
+# General OS artifacts
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Editor / IDE temp files
+*.swp
+*~
+.vscode/
+.idea/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.blg
+*.bbl
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+qa/
+*:Zone.Identifier
