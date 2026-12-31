@@ -24,7 +24,7 @@
 
 | Metric (`Simulation Results`) | Value | Scope / Basis |
 | :--- | :---: | :--- |
-| **Active Power Setpoint ($P^*$)** | **20.0 kW** | `Constant = 20000` in `.slx` XML; settles at `~20 kW` in `Scope 1` |
+| **Active Power Setpoint ($P^{\ast}$)** | **20.0 kW** | `Constant = 20000` in `.slx` XML; settles at `~20 kW` in `Scope 1` |
 | **Transient Peak / Overshoot** | **~21.5 kW (~7.5%)** | Supplied `Scope 1` (`t ≈ 0.5 s`), settling around `t ≈ 1 s` |
 | **Nominal Grid Voltage / Freq.** | **400 V (LL RMS) / 50 Hz** | Stiff three-phase source with `0.8929 Ω + 16.58 mH` impedance |
 | **DC-Link Voltage ($V_{\text{DC}}$)** | **800 V** | Ideal DC source (`V* = 326.7 V` peak phase reference) |
@@ -34,7 +34,7 @@
 
 ## 📌 Executive Summary
 
-This repository contains the analytical design, mathematical modeling, control synthesis, and MATLAB/Simulink discrete-network model ($T_s = 5\,\mu\text{s}$) of a **Single-Unit Three-Phase Grid-Forming Voltage Source Inverter (GFM-VSI)** interfaced with a stiff **400 V / 50 Hz** three-phase source through an **LCL** filter and series line impedance.
+This repository contains the analytical design, mathematical modeling, control synthesis, and MATLAB/Simulink discrete-network model ($T_s = 5\ \mu\text{s}$) of a **Single-Unit Three-Phase Grid-Forming Voltage Source Inverter (GFM-VSI)** interfaced with a stiff **400 V / 50 Hz** three-phase source through an **LCL** filter and series line impedance.
 
 Unlike conventional **Grid-Following (GFL)** inverters that inject current synchronized to an existing grid voltage via a Phase-Locked Loop (PLL), a **Grid-Forming (GFM)** inverter regulates its internal voltage magnitude ($V$) and angular frequency ($\omega$) via $P\text{-}\omega$ and $Q\text{-}V$ droop loops followed by cascaded $dq0$ voltage and current controllers. In the supplied simulation scopes, active power tracks the **20 kW** setpoint in steady state (`t ≈ 1 s`) with a transient peak of approximately **21.5 kW** (~7.5% overshoot at `t ≈ 0.5 s`).
 
@@ -51,11 +51,11 @@ Unlike conventional **Grid-Following (GFL)** inverters that inject current synch
 | Parameter | Symbol | Value | Source |
 | :--- | :---: | :---: | :--- |
 | Nominal AC Source Voltage | $V_{\text{LL}}$ | **400 V (RMS)** | Report Table 1; `.slx` XML |
-| Peak Phase Voltage Reference | $V^*$ | **326.7 V** | Report Table 1; `.slx` XML (`Constant5`) |
+| Peak Phase Voltage Reference | $V^{\ast}$ | **326.7 V** | Report Table 1; `.slx` XML (`Constant5`) |
 | Nominal Frequency | $f^*$ | **50 Hz** | Report Table 1; `Three-Phase Source` |
 | Nominal Angular Frequency | $\omega^*$ | **100π rad/s** | Report Table 1; `.slx` XML (`Constant1`) |
 | DC-Link Voltage | $V_{\text{DC}}$ | **800 V** | Report Table 1; `DC Voltage Source` |
-| Active Power Setpoint | $P^*$ | **20 kW** | Report Table 1; `.slx` XML (`Constant = 20000`) |
+| Active Power Setpoint | $P^{\ast}$ | **20 kW** | Report Table 1; `.slx` XML (`Constant = 20000`) |
 | Frequency Droop Coefficient | $m_p$ | **5 × 10⁻⁵ rad/(s·W)** | Report Table 1; `.slx` XML (`Gain2`) |
 | Voltage Droop Coefficient | $n_q$ | **5 × 10⁻⁶ V/VAR** | Report Table 1; `.slx` XML (`Gain3`) |
 | LPF Cutoff Transfer Function | $G_{\text{LPF}}(s)$ | **30 / (s + 30)** | Report §2.1; `.slx` XML |
@@ -98,13 +98,13 @@ $$P = \frac{3}{2}(v_d i_d + v_q i_q), \quad Q = \frac{3}{2}(v_q i_d - v_d i_q), 
 
 ### 2. Droop Control Laws ($P\text{-}\omega$ and $Q\text{-}V$) & Cascaded $dq0$ Loops
 
-$$\omega = \omega^* - m_p\,(P - P^*), \qquad \theta = \int \omega\, dt, \qquad V_{\text{ref}} = V^* - n_q\,Q \quad (V^* = 326.7\ \text{V})$$
+$$\omega = \omega^{\ast} - m_p\ (P - P^{\ast}), \qquad \theta = \int \omega\  dt, \qquad V_{\text{ref}} = V^{\ast} - n_q\ Q \quad (V^{\ast} = 326.7\ \text{V})$$
 
 <p align="center">
   <img src="images/System_01_L1_Inner_Control_Loops.png" width="90%" alt="Cascaded dq0 Inner Control Loops with Decoupling" />
 </p>
 
-The outer voltage PI (`Kp,v = 0.5, Ki,v = 50`) tracks $V_{\text{ref}}$ on the $d$-axis ($v_q^* = 0$) and generates $i_d^*, i_q^*$. The inner current PI controllers (`Kp,i = 100, Ki,i = 20,000`) incorporate feedforward decoupling terms (`2π·50·1000e-6` in `Gain8/9`, corresponding to `1 mH` in the model) and capacitor-current compensation (`220 µF` in `Gain5/6`). Decoupled commands are transformed back to $abc$ via $\theta$ and compared against a **5005 Hz** (~5 kHz) triangular carrier.
+The outer voltage PI (`Kp,v = 0.5, Ki,v = 50`) tracks $V_{\text{ref}}$ on the $d$-axis ($v_q^{\ast} = 0$) and generates $i_d^{\ast}, i_q^{\ast}$. The inner current PI controllers (`Kp,i = 100, Ki,i = 20,000`) incorporate feedforward decoupling terms (`2π·50·1000e-6` in `Gain8/9`, corresponding to `1 mH` in the model) and capacitor-current compensation (`220 µF` in `Gain5/6`). Decoupled commands are transformed back to $abc$ via $\theta$ and compared against a **5005 Hz** (~5 kHz) triangular carrier.
 
 <p align="center">
   <img src="images/System_03_L1_Signal_Transformation.png" width="85%" alt="Signal Coordinate Transformation Subsystem" />
@@ -142,7 +142,7 @@ Under the third-order LCL filter ($L_1 = 3\ \text{mH}$, $C_f = 220\ \mu\text{F}$
 ## ⚠️ Scope & Limitations
 
 - **Single-unit grid-connected scenario only:** The simulation connects one inverter to a stiff **400 V / 50 Hz** three-phase source (`BusType = swing`) through a fixed series impedance (`0.8929 Ω + 16.58 mH`). **No islanded operation, multi-inverter parallel power sharing, or load-step response was simulated.**
-- **Power setpoint vs. swing-source load flow:** The inverter active-power setpoint is **$P^* = 20\ \text{kW}$**. The model also contains `Pref = 10e3` in the `Three-Phase Source` load-flow configuration (`BusType = swing`), likely a load-flow initial guess that should be confirmed in a future MATLAB run.
+- **Power setpoint vs. swing-source load flow:** The inverter active-power setpoint is **$P^{\ast} = 20\ \text{kW}$**. The model also contains `Pref = 10e3` in the `Three-Phase Source` load-flow configuration (`BusType = swing`), likely a load-flow initial guess that should be confirmed in a future MATLAB run.
 - **Model configuration notes (`powergui` / `PWM`):** While the AC source and `Mean` block operate at `50 Hz`, `powergui` (`frequency = 60`, `fundamental = 60`, `Frange = [0:2:500]`) and the `PWM Generator` block (`Freq = 60`, `Fc = 5005 Hz`) retain `60 Hz` / `5005 Hz` settings. Leftover 60 Hz block settings; their effect on the results has not been checked by a rerun. `powergui` discretizes the electrical network at `Ts = 5 µs` while the Simulink solver is `ode23s`.
 - **LCL filter capacitance sizing note (`220 µF`):** If connected in wye at `50 Hz` (`400 V LL RMS`), $C_f = 220\ \mu\text{F}$ draws approximately **11 kvar** (`Calculated`, ~55% of the `20 kW` setpoint vs. the typical ~5% guideline) — flagged for review/justification in a future revision.
 - **No harmonic spectrum / THD measurement:** No FFT or THD metric appears in the report; LCL filtering is shown qualitatively via scope waveforms only.
